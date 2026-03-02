@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { font-family: sans-serif; color: #333; }
+        .header { text-align: center; border-bottom: 2px solid #000; padding-bottom: 10px; }
+        .info { margin-top: 20px; }
+        .table { width: 100%; border-collapse: collapse; margin-top: 30px; }
+        .table th, .table td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+        .footer { margin-top: 50px; font-size: 10px; text-align: center; color: #777; }
+        .signature { margin-top: 50px; display: flex; justify-content: space-between; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>BON DE LIVRAISON</h1>
+        <h2>{{ company.name }}</h2>
+    </div>
+
+    <div class="info">
+        <p><strong>N° de Vente :</strong> #{{ sale.id }}</p>
+        <p><strong>Date :</strong> {{ sale.date_sale|date:"d/m/Y H:i" }}</p>
+        <p><strong>Client :</strong> Client Comptant</p>
+    </div>
+
+    <table class="table">
+        <thead style="background-color: #f2f2f2;">
+            <tr>
+                <th>Produit</th>
+                <th>Description</th>
+                <th>Quantité</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>{{ sale.product.name }}</td>
+                <td>{{ sale.product.category }} - {{ sale.product.dimensions }}</td>
+                <td>{{ sale.quantity_sold }} {{ sale.product.unit }}</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="signature">
+        <p><strong>Signature Client :</strong><br><br>_________________</p>
+        <p style="text-align: right;"><strong>Cachet Entreprise :</strong><br><br>_________________</p>
+    </div>
+
+    <div class="footer">
+        Logiciel BrickFlow ERP - Gestion Industrielle Intelligente
+    </div>
+</body>
+</html>

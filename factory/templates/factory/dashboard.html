@@ -1,0 +1,118 @@
+{% extends 'factory/base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold">Tableau de Bord | {{ company.name }}</h2>
+    <span class="badge bg-secondary p-2">{{ today|date:"d F Y" }}</span>
+</div>
+
+<div class="row mb-4 text-center">
+    <div class="col-md-4">
+        <div class="card bg-primary text-white shadow-sm">
+            <div class="card-body">
+                <h6>Total Ventes</h6>
+                <h3 class="fw-bold">{{ total_sales }} FCFA</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card bg-danger text-white shadow-sm">
+            <div class="card-body">
+                <h6>Total Charges</h6>
+                <h3 class="fw-bold">{{ total_expenses }} FCFA</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card {% if net_profit >= 0 %}bg-success{% else %}bg-warning{% endif %} text-white shadow-sm">
+            <div class="card-body">
+                <h6>Bénéfice Net</h6>
+                <h3 class="fw-bold">{{ net_profit }} FCFA</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-header bg-dark text-white fw-bold">
+                <i class="bi bi-exclamation-triangle text-warning"></i> Dettes Clients
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr><th>Client</th><th class="text-end">Dette</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for debtor in debtors %}
+                        <tr>
+                            <td>{{ debtor.name }}</td>
+                            <td class="text-end text-danger fw-bold">{{ debtor.total_debt }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="2" class="text-center text-muted p-3">Aucune dette.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-header bg-white fw-bold">
+                <i class="bi bi-cart-check"></i> Ventes Récentes
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Produit</th>
+                            <th>Client</th>
+                            <th>Total</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for sale in last_sales %}
+                        <tr>
+                            <td>{{ sale.product.name }}</td>
+                            <td>{{ sale.customer.name }}</td>
+                            <td class="fw-bold">{{ sale.total_price }}</td>
+                            <td>
+                                <a href="{% url 'export_delivery_note' sale.id %}" class="btn btn-sm btn-outline-danger">
+                                    <i class="bi bi-file-pdf"></i> BL
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-header bg-white fw-bold">
+        <i class="bi bi-hammer"></i> Productions Récentes
+    </div>
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+            <thead class="table-light">
+                <tr><th>Produit</th><th>Quantité</th><th>Date</th></tr>
+            </thead>
+            <tbody>
+                {% for log in last_productions %}
+                <tr>
+                    <td>{{ log.product.name }}</td>
+                    <td>{{ log.quantity_produced }} PIECES</td>
+                    <td>{{ log.date_production|date:"d/m H:i" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends 'factory/base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-4 text-center">
+            <div class="card shadow-sm p-4 border-0">
+                <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px; font-size: 2rem; margin: auto;">
+                    {{ user.username|first|upper }}
+                </div>
+                <h4>{{ user.username }}</h4>
+                <span class="badge bg-info text-dark">{{ profile.get_role_display }}</span>
+            </div>
+        </div>
+        <div class="col-md-8">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <h5 class="fw-bold mb-4">Paramètres de l'Usine</h5>
+                    <form method="POST">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Nom de l'Entreprise</label>
+                            <input type="text" name="company_name" class="form-control" value="{{ company.name }}" 
+                                   {% if profile.role != 'ADMIN' %}disabled{% endif %}>
+                        </div>
+                        {% if profile.role == 'ADMIN' %}
+                        <button type="submit" class="btn btn-primary">Enregistrer</button>
+                        {% else %}
+                        <p class="text-danger small italic">Seul l'Administrateur peut modifier le nom.</p>
+                        {% endif %}
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

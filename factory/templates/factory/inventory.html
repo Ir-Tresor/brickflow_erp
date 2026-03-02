@@ -1,0 +1,44 @@
+{% extends 'factory/base.html' %}
+
+{% block content %}
+<div class="card shadow border-0">
+    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+        <h4 class="fw-bold mb-0"><i class="bi bi-box-seam"></i> Stock des Matières Premières</h4>
+        <button class="btn btn-sm btn-outline-primary" onclick="window.print()"><i class="bi bi-printer"></i> Imprimer</button>
+    </div>
+    <div class="card-body">
+        <table class="table table-hover">
+            <thead class="table-light">
+                <tr>
+                    <th>Ingrédient</th>
+                    <th>Quantité en Stock</th>
+                    <th>Unité</th>
+                    <th>État</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in ingredients %}
+                <tr>
+                    <td class="fw-bold">{{ item.name }}</td>
+                    <td class="{% if item.stock_quantity < 50 %}text-danger fw-bold{% endif %}">
+                        {{ item.stock_quantity }}
+                    </td>
+                    <td>{{ item.unit }}</td>
+                    <td>
+                        {% if item.stock_quantity < 50 %}
+                            <span class="badge bg-danger"><i class="bi bi-exclamation-triangle"></i> Stock Critique</span>
+                        {% elif item.stock_quantity < 150 %}
+                            <span class="badge bg-warning text-dark">Réapprovisionner</span>
+                        {% else %}
+                            <span class="badge bg-success">Optimal</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="4" class="text-center">Aucun ingrédient configuré.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

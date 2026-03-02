@@ -1,0 +1,97 @@
+{% extends 'factory/base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow-lg border-0">
+            <div class="card-header bg-primary text-white p-3">
+                <h4 class="mb-0"><i class="bi bi-cart-plus"></i> Nouvelle Vente & Gestion de Dette</h4>
+            </div>
+            <div class="card-body p-4">
+                <form method="POST">
+                    {% csrf_token %}
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">Client</label>
+                            <select name="customer" class="form-select form-select-lg" required>
+                                <option value="" selected disabled>--- Choisir un client ---</option>
+                                {% for customer in customers %}
+                                    <option value="{{ customer.id }}">{{ customer.name }} (Dette actuelle: {{ customer.total_debt }} FCFA)</option>
+                                {% endfor %}
+                            </select>
+                            <div class="form-text">Si le client n'existe pas, <a href="{% url 'create_customer' %}">créez-le ici</a>.</div>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">Produit à vendre</label>
+                            <select name="product" id="productSelect" class="form-select form-select-lg" required>
+                                <option value="" selected disabled>--- Choisir un produit ---</option>
+                                {% for product in products %}
+                                    <option value="{{ product.id }}" data-price="{{ product.price }}">
+                                        {{ product.name }} - {{ product.price }} FCFA (Stock: {{ product.stock_available }})
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label fw-bold">Quantité</label>
+                            <input type="number" name="quantity" id="quantityInput" class="form-control form-control-lg" min="1" required>
+                        </div>
+
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label fw-bold">Montant Versé (Acompte)</label>
+                            <input type="number" name="amount_paid" id="paidInput" class="form-control form-control-lg" step="0.01" value="0">
+                        </div>
+
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label fw-bold text-primary">Total à Payer</label>
+                            <div id="totalDisplay" class="h3 fw-bold">0 FCFA</div>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <div class="d-flex justify-content-between align-items-center bg-light p-3 rounded">
+                        <div>
+                            <span class="text-muted">Reste à payer (Dette) :</span>
+                            <span id="debtDisplay" class="h4 fw-bold text-danger ms-2">0 FCFA</span>
+                        </div>
+                        <button type="submit" class="btn btn-success btn-lg px-5 fw-bold">
+                            <i class="bi bi-check-circle"></i> Valider la Vente
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const productSelect = document.getElementById('productSelect');
+    const quantityInput = document.getElementById('quantityInput');
+    const paidInput = document.getElementById('paidInput');
+    const totalDisplay = document.getElementById('totalDisplay');
+    const debtDisplay = document.getElementById('debtDisplay');
+
+    function calculate() {
+        const selectedOption = productSelect.options[productSelect.selectedIndex];
+        const price = selectedOption ? parseFloat(selectedOption.getAttribute('data-price')) : 0;
+        const qty = parseFloat(quantityInput.value) || 0;
+        const paid = parseFloat(paidInput.value) || 0;
+
+        const total = price * qty;
+        const debt = total - paid;
+
+        totalDisplay.innerText = total.toLocaleString() + " FCFA";
+        debtDisplay.innerText = (debt > 0 ? debt : 0).toLocaleString() + " FCFA";
+    }
+
+    productSelect.addEventListener('change', calculate);
+    quantityInput.addEventListener('input', calculate);
+    paidInput.addEventListener('input', calculate);
+</script>
+{% endblock %}

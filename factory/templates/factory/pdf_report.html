@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <style>
+        /* Configuration de la page PDF */
+        @page {
+            size: a4;
+            margin: 1.5cm;
+        }
+
+        body { 
+            /* Utilisation de fonts compatibles avec les accents PDF */
+            font-family: Helvetica, Arial, sans-serif; 
+            color: #333; 
+            line-height: 1.4;
+        }
+
+        .header { 
+            text-align: center; 
+            border-bottom: 2px solid #0d6efd; 
+            margin-bottom: 30px; 
+            padding-bottom: 10px;
+        }
+
+        .footer { 
+            text-align: center; 
+            font-size: 10px; 
+            color: #777;
+            margin-top: 50px; 
+            border-top: 1px solid #eee;
+            padding-top: 10px;
+        }
+
+        table { 
+            width: 100%; 
+            border-collapse: collapse; 
+            margin-top: 20px; 
+        }
+
+        th, td { 
+            border: 1px solid #eee; 
+            padding: 10px; 
+            text-align: left; 
+            font-size: 11px;
+        }
+
+        th { 
+            background-color: #f8f9fa; 
+            color: #333;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .summary { 
+            background-color: #f1f4f9; 
+            padding: 20px; 
+            border-radius: 8px; 
+            margin-bottom: 30px;
+        }
+
+        .summary h3 { margin-top: 0; color: #0d6efd; }
+
+        .profit { color: #198754; font-weight: bold; }
+        .loss { color: #dc3545; font-weight: bold; }
+        
+        .text-right { text-align: right; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Rapport d'Activité - {{ company.name }}</h1>
+        <p>Généré le : {{ today|date:"d/m/Y" }} à {{ today|date:"H:i" }} [cite: 8]</p>
+    </div>
+
+    <div class="summary">
+        <h3>Résumé Financier [cite: 1]</h3>
+        <table style="border: none;">
+            <tr>
+                <td style="border: none;">Total des Ventes :</td>
+                <td style="border: none;" class="text-right"><strong>{{ total_sales|floatformat:2 }} FCFA </strong></td>
+            </tr>
+            <tr>
+                <td style="border: none;">Total des Dépenses :</td>
+                <td style="border: none;" class="text-right"><strong>{{ total_expenses|floatformat:2 }} FCFA </strong></td>
+            </tr>
+            <tr style="font-size: 1.2em;">
+                <td style="border: none; padding-top: 10px;"><strong>Bénéfice Net :</strong></td>
+                <td style="border: none; padding-top: 10px;" class="text-right">
+                    <span class="{% if net_profit >= 0 %}profit{% else %}loss{% endif %}">
+                        {{ net_profit|floatformat:2 }} FCFA 
+                    </span>
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <h3 style="color: #444; border-left: 4px solid #0d6efd; padding-left: 10px;">
+        Détail des Ventes Récentes [cite: 5]
+    </h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Produit</th>
+                <th>Quantité</th>
+                <th class="text-right">Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for sale in sales %}
+            <tr>
+                <td>{{ sale.date_sale|date:"d/m/Y" }} [cite: 6]</td>
+                <td>{{ sale.product.name }} [cite: 6]</td>
+                <td>{{ sale.quantity_sold }} [cite: 6]</td>
+                <td class="text-right">{{ sale.total_price|floatformat:2 }} FCFA [cite: 6]</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="4" style="text-align: center;">Aucune vente enregistrée.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="footer">
+        Document généré par <strong>BrickFlow ERP</strong> [cite: 9]
+    </div>
+</body>
+</html>
